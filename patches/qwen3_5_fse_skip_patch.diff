@@ -1,0 +1,25 @@
+--- a/python/sglang/srt/models/qwen3_5.py	2026-06-04 05:18:33.593634781 +0000
++++ b/python/sglang/srt/models/qwen3_5.py	2026-06-05 07:36:13.231297139 +0000
+@@ -1787,9 +1787,21 @@
+             ):
+                 continue
+ 
++            # MXFP4-FSE: base shards still physically carry the ORIGINAL bf16
++            # shared_expert proj weights (4096-wide, unpacked); our separate mxfp4
++            # shard carries the uint8 packed (2048-wide) + e8m0 weight_scale. The
++            # default loader yields BOTH. Skip the bf16 proj weights so only the
++            # mxfp4 (uint8) load -- applies whether FSE is on (fused slot) or off
++            # (separate mxfp4 shared module). weight_scale is uint8 -> passes.
++            if (
++                "mlp.shared_expert." in name
++                and name.endswith(".weight")
++                and loaded_weight.dtype != torch.uint8
++            ):
++                continue
+             if self.enable_shared_expert_fusion:
+                 if "mlp.shared_expert." in name:
+-                    # Firstly map mlp.shared_expert.xx_proj to mlp.experts.512.xx_proj
++                    # Map mlp.shared_expert.xx_proj to mlp.experts.512.xx_proj
+                     name = name.replace(
+                         "mlp.shared_expert.",
+                         f"mlp.experts.{num_experts}.",
