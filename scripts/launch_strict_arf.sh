@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -u
-MODEL="${MODEL:?set MODEL}"; SGLANG=/sgl-workspace/sglang-v0.5.12/python
+MODEL="${MODEL:?set MODEL}"; SGLANG=/sgl-workspace/sglang/python
 TP="${TP:-4}"; PORT="${PORT:-30100}"; GPUS="${GPUS:-0,1,2,3}"; LOG="${LOG:-/workspace/srv_strict_arf.log}"
 echo "[strict+arf] model=$MODEL tp=$TP extra=$* -> $LOG"
 sudo -E env HIP_VISIBLE_DEVICES="$GPUS" PYTHONUNBUFFERED=1 SGLANG_USE_AITER=1 \

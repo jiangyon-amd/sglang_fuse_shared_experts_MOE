@@ -2,7 +2,7 @@
 # STRICT vLLM-aligned launch, MODEL-parameterized (same comm path as FP8 strict: no allreduce-fusion).
 set -u
 MODEL="${MODEL:?set MODEL}"
-SGLANG=/sgl-workspace/sglang-v0.5.12/python
+SGLANG=/sgl-workspace/sglang/python
 TP="${TP:-4}"; PORT="${PORT:-30100}"; GPUS="${GPUS:-0,1,2,3}"; LOG="${LOG:-/workspace/srv_strict_any.log}"
 echo "[strict] model=$MODEL tp=$TP extra=$* -> $LOG"
 sudo -E env HIP_VISIBLE_DEVICES="$GPUS" PYTHONUNBUFFERED=1 SGLANG_USE_AITER=1 \
